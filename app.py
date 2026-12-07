@@ -273,7 +273,7 @@ def auto_group_pages_with_ai(api_key: str, pages: list[dict]) -> list[dict]:
     toc_lines = []
     for p in pages:
         base_str = f"Base={p['base_n']}" if p["base_n"] else "Base=없음"
-        low_tag = " [소표본 Base<30]" if p["is_low_base"] else ""
+        low_tag = " [Base<30]" if p["is_low_base"] else ""
         toc_lines.append(f"Page {p['page_num']} ({base_str}{low_tag}): {p['preview_title']}")
 
     sys_prompt = """당신은 정량 시장조사 설문 설계 전문가입니다.
@@ -282,7 +282,7 @@ def auto_group_pages_with_ai(api_key: str, pages: list[dict]) -> list[dict]:
 [그룹핑 규칙]
 1. 조사 개요 및 인구통계(연령, 성별, 지역 등) 장표는 하나의 그룹으로 묶고 "포함": false로 설정하십시오.
 2. 본 문항은 같은 주제군끼리 묶으십시오 (한 그룹당 가급적 2~6페이지 권장).
-3. [소표본 Base<30]이 표시된 페이지는 해당 그룹의 페이지 범위에서 제외하십시오 (예: 23, 24, 26만 포함하고 25는 제외 -> "23-24, 26").
+3. [Base<30]이 표시된 페이지는 해당 그룹의 페이지 범위에서 제외하십시오 (예: 23, 24, 26만 포함하고 25는 제외 -> "23-24, 26").
 4. 반드시 아래 스키마의 JSON 배열만 출력하십시오.
 [
   {"포함": false, "그룹명": "조사 개요 및 인구통계", "페이지": "1-6"},
@@ -685,7 +685,7 @@ if uploaded_file:
 
     c1, c2, c3 = st.columns(3)
     c1.metric("총 슬라이드 수", f"{total_pages}p")
-    c2.metric("소표본(Base < 30) 감지", f"{len(low_base_pages)}p", help=f"해당 페이지: {low_base_pages}")
+    c2.metric("Base < 30 감지", f"{len(low_base_pages)}p", help=f"해당 페이지: {low_base_pages}")
     c3.metric("코멘터리 완료", f"{len(st.session_state['page_insights'])}p")
 
     # 1) 전체 페이지 목차 미리보기
@@ -695,7 +695,7 @@ if uploaded_file:
                 {
                     "Page": p["page_num"],
                     "Base": f"{p['base_n']}" if p["base_n"] else "-",
-                    "주의": "⚠️ 소표본" if p["is_low_base"] else "",
+                    "주의": "⚠️ Base < 30 감지" if p["is_low_base"] else "",
                     "추출된 문항 제목": p["preview_title"],
                 }
                 for p in pages
@@ -857,7 +857,7 @@ if uploaded_file:
             use_container_width=True,
         )
 
-        tab1, tab2 = st.tabs(["📑 그룹별·장표별 코멘터리 검수", "🧠 종합 요약 리포트"])
+        tab1, tab2 = st.tabs(["📑 그룹별·장표별 코멘터리", "🧠 종합 요약 리포트"])
 
         with tab1:
             pending_edits = st.session_state.setdefault("pending_edits", {})
@@ -887,7 +887,7 @@ if uploaded_file:
 
                 for p_num in valid_pages:
                     p_info = pages_map[p_num]
-                    badge = " ⚠️ 소표본(Base<30)" if p_info["is_low_base"] else ""
+                    badge = " ⚠️ Base<30" if p_info["is_low_base"] else ""
                     with st.expander(f"Page {p_num}{badge} — {p_info['preview_title']}", expanded=True):
                         col_img, col_txt = st.columns([1.15, 1])
                         with col_img:
